@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterlight — Walking in the shade</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102927;color:#fcf5dc;font:16px/1.5 Arial,sans-serif}
+main{max-width:1280px;margin:auto;padding:26px 4vw}
+header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid #48605b;padding-bottom:14px;margin-bottom:24px}
+strong{font-size:26px;letter-spacing:-1px}strong span{color:#ffb969}
+small,label{font:12px monospace;letter-spacing:1.4px;text-transform:uppercase;color:#bfdbca}
+h1{font:normal clamp(30px,4.1vw,60px)/1.1 Georgia;margin:0 0 12px;letter-spacing:-1px}
+p{color:#c2d6c8;margin:0 0 18px}button,select{border:1px solid #6d8580;border-radius:8px;background:#163532;color:inherit;padding:10px 12px;font:inherit;cursor:pointer}select{max-width:100%}
+button:hover,button.active{background:#ffce84;color:#142724;border-color:#ffce84}
+section{display:grid;grid-template-columns:minmax(0,1fr) 306px;gap:26px}
+nav{justify-content:start;margin:0 0 14px}#map svg{display:block;width:100%;border-radius:14px}
+[data-id]{cursor:crosshair;pointer-events:all}[data-id]:hover{fill:#fff7;stroke:#006953;stroke-width:3}
+aside{padding:22px;background:#1c3936;border-radius:14px;align-self:start}
+input{width:100%;accent-color:#ffca7e;margin:12px 0 24px;cursor:pointer}
+output{font-size:20px}h2{font:32px/1.2 Georgia;color:#fadc97;margin:4px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:16px}
+td,th{text-align:right;padding:9px 0;border-bottom:1px solid #48605b}td:first-child,th:first-child{text-align:left}
+hr{border:0;border-top:1px solid #48605b;margin:0 0 17px}
+footer{margin:14px 0;font-size:14px;color:#e0ece0;justify-content:start;gap:16px}
+i{display:inline-block;width:18px;height:10px;margin-right:5px;border-radius:2px}
+details{margin-top:20px;color:#c2d6c8}summary{cursor:pointer;margin-bottom:8px}
+#trade{display:flex;gap:6px;flex-wrap:wrap}#trade button{font-size:13px;padding:6px}
+#tip{font-size:14px;margin:12px 0}#status{margin-bottom:10px}
+@media(max-width:900px){section{grid-template-columns:1fr;gap:0}button{font-size:14px}main{padding:16px}}
+</style>
+<main>
+<header><strong><span>☀</span> Afterlight</strong><small>Route planner &nbsp; / &nbsp; Simulated district</small></header>
+<h1>How far would you walk for shade?</h1>
+<p>Compare the shortest walk with the least sun you can get within your distance limit.</p>
+<section>
+<div>
+<nav id="modes"><button class="active">Move A</button><button>Move B</button><button>Toggle closure</button><button id="reset">Reset</button></nav>
+<p id="tip">Select a crossing on the map or choose a number below. Each block is 80 m.</p>
+<div id="map"></div>
+<footer><span><i style="background:#006953;border:1px solid #80dfbb"></i>Least sun</span>
+<span><i style="border-top:4px dashed #ff986d;height:5px"></i>Shortest</span>
+<span><i style="background:#aeb8b8"></i>Shadow</span><span><i style="background:#fff3cf"></i>Sun</span><span><i style="background:#99bd83"></i>Garden</span></footer>
+<nav><select id="cross" aria-label="Crossing"></select><button id="apply">Move A</button><button id="save">Save map SVG</button></nav>
+</div>
+<aside>
+<div class="line"><label for="time">Time of day</label><output id="clock"></output></div>
+<input id="time" type="range" min="8" max="17" step=".5" value="14">
+<div class="line"><label for="budget">Max detour</label><output id="limit"></output></div>
+<input id="budget" type="range" min="0" max="8" step="2" value="4">
+<hr>
+<div id="status" aria-live="polite"></div>
+<small>Best trade-offs</small>
+<p id="tip2">Walk distance / sunlit distance</p>
+<div id="trade"></div>
+</aside>
+</section>
+<details><summary>How the planner works</summary>
+<p>A simple sun arc casts shadows from 80 buildings. Each street has 16 samples. Reverse breadth-first search finds the shortest distance, then a constrained search keeps the lowest sun exposure at each crossing for each step count. At equal exposure, the shorter walk wins. Among shortest walks, the comparison uses the shadiest one.</p>
+<p>Overlapping routes appear green. Changes come in two-block steps because this is a rectangular grid. Gardens are open space. Only buildings cast shade. The time stays fixed for the walk. This fictional model is for experiments, not navigation or heat safety.</p></details>
+</main>
+<script src="planner.js"></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</html>
